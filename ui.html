@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <style>
+    :root {
+      --bg: #1E1E1E;
+      --panel: #2C2C2C;
+      --text: #E0E0E0;
+      --text-muted: #888;
+      --primary: #007AFF;
+      --primary-hover: #0062CC;
+      --border: #3A3A3A;
+      --input-bg: #121212;
+      --danger: #FF453A;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 11px;
+      color: var(--text);
+      background: var(--bg);
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab:hover {
+      color: var(--text);
+    }
+
+    .tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Layout */
+    .container {
+      flex: 1;
+      overflow-y: hidden;
+      /* Views handle scroll */
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view-content {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      padding: 12px;
+      overflow-y: auto;
+      height: 100%;
+    }
+
+    .view-content.active {
+      display: flex;
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-1 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .category-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    /* Cards */
+    .lib-card {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+
+    .lib-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .lib-card .icon {
+      font-size: 20px;
+    }
+
+    .lib-card .label {
+      font-size: 10px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    /* Common Utils */
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .spread {
+      justify-content: space-between;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    label {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    /* Inputs */
+    input[type="number"],
+    input[type="text"],
+    select {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 4px;
+      padding: 6px;
+      width: 100%;
+      font-family: inherit;
+      font-size: 11px;
+      box-sizing: border-box;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      background: var(--text);
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid var(--bg);
+    }
+
+    /* Buttons */
+    button {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 11px;
+      transition: all 0.1s;
+    }
+
+    button:hover {
+      background: var(--border);
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 6px;
+      text-align: center;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      font-size: 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .toggle-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    .hint {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Palette */
+    .palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 3px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .swatch:hover {
+      transform: scale(1.1);
+    }
+
+    /* Status Bar */
+    .status-bar {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      font-size: 10px;
+      color: var(--primary);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--primary);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    .status-off {
+      color: var(--text-muted);
+    }
+
+    .status-off .status-dot {
+      background: var(--text-muted);
+      box-shadow: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" data-tab="view-library" onclick="switchTab('view-library')">Library</div>
+    <div class="tab" data-tab="view-convert" onclick="switchTab('view-convert')">Convert</div>
+    <div class="tab" data-tab="view-edit" id="tab-edit" onclick="switchTab('view-edit')">Edit</div>
+    <div class="tab" data-tab="view-settings" onclick="switchTab('view-settings')">Scene</div>
+  </div>
+
+  <div class="container">
+
+    <!-- VIEW: LIBRARY -->
+    <div id="view-library" class="view-content active">
+      <div class="search-bar">
+        <input type="text" placeholder="Search assets..." id="lib-search" oninput="filterLibrary()">
+      </div>
+
+      <div class="category-title">Primitives</div>
+      <div class="grid-2" id="lib-primitives"></div>
+
+      <div class="category-title">City</div>
+      <div class="grid-2" id="lib-city"></div>
+
+      <div class="category-title">Infrastructure</div>
+      <div class="grid-2" id="lib-infra"></div>
+
+      <div class="category-title">UI Elements</div>
+      <div class="grid-2" id="lib-ui"></div>
+
+      <div class="category-title">Scenes</div>
+      <div class="grid-1" id="lib-scenes"></div>
+    </div>
+
+    <!-- VIEW: CONVERT -->
+    <div id="view-convert" class="view-content">
+      <div class="banner">
+        <h3>2D → Isometric</h3>
+        <p class="hint">Select a flat Rectangle or Frame to extrude it.</p>
+      </div>
+      <div class="col">
+        <label>Extrusion Depth</label>
+        <div class="row">
+          <input type="range" min="10" max="200" value="40" id="conv-depth-slider"
+            oninput="sync('conv-depth-slider','conv-depth')">
+          <input type="number" value="40" id="conv-depth" style="width:60px"
+            oninput="sync('conv-depth','conv-depth-slider')">
+        </div>
+        <button class="primary" onclick="convertSelection()">Convert Selected</button>
+      </div>
+    </div>
+
+    <!-- VIEW: EDIT -->
+    <div id="view-edit" class="view-content">
+      <div id="edit-empty" class="info-box" style="color:var(--text-muted); text-align:center; padding:20px;">
+        Select an Isometric Object to edit properties.
+      </div>
+
+      <div id="edit-controls" class="hidden col">
+        <span class="category-title">Dimensions</span>
+        <div class="row spread">
+          <label>Width (X)</label> <input type="number" id="prop-w" oninput="updateShape()">
+        </div>
+        <div class="row spread">
+          <label>Depth (Y)</label> <input type="number" id="prop-d" oninput="updateShape()">
+        </div>
+        <div class="row spread">
+          <label>Height (Z)</label> <input type="number" id="prop-h" oninput="updateShape()">
+        </div>
+
+        <div class="divider"></div>
+
+        <span class="category-title">Face Visibility</span>
+        <div class="row" style="gap:8px">
+          <button class="toggle-btn active" id="btn-face-top" onclick="toggleFace('top')">Top</button>
+          <button class="toggle-btn active" id="btn-face-left" onclick="toggleFace('left')">Left</button>
+          <button class="toggle-btn active" id="btn-face-right" onclick="toggleFace('right')">Right</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <span class="category-title">Style</span>
+        <label>Color</label>
+        <div class="palette" id="palette"></div>
+      </div>
+    </div>
+
+    <!-- VIEW: SETTINGS (SCENE) -->
+    <div id="view-settings" class="view-content">
+      <span class="category-title">Global Lighting</span>
+      <div class="row">
+        <button class="toggle-btn active" id="light-tl" onclick="setLightDir('TL')">Top-Left</button>
+        <button class="toggle-btn" id="light-tr" onclick="setLightDir('TR')">Top-Right</button>
+      </div>
+      <p class="hint">Updates all objects in selection or scene.</p>
+
+      <div class="divider"></div>
+
+      <span class="category-title">Shadows</span>
+      <div class="row spread">
+        <label>Enable Shadows</label>
+        <input type="checkbox" id="scene-shadows" onchange="runBatchUpdate()">
+      </div>
+
+      <div class="divider"></div>
+      <button class="secondary" onclick="runBatchUpdate()">Update Entire Scene</button>
+    </div>
+
+  </div>
+
+  <!-- STATUS BAR -->
+  <div id="status" class="status-bar status-off">
+    <div class="status-dot"></div>
+    <span id="statusText">Ready</span>
+  </div>
+
+  <script>
+    // --- Data ---
+    const LIBRARY = {
+      primitives: [
+        { name: 'Cube', icon: '📦', type: 'cube', dims: { w: 80, h: 80, d: 80 } },
+        { name: 'Slab', icon: '🥏', type: 'slab', dims: { w: 120, h: 20, d: 120 } },
+        { name: 'Pillar', icon: '🏛️', type: 'pillar', dims: { w: 40, h: 120, d: 40 } },
+        { name: 'Pyramid', icon: '▲', type: 'pyramid', dims: { w: 80, h: 80, d: 80 } },
+        { name: 'Stairs', icon: '🪜', type: 'stairs', dims: { w: 80, h: 60, d: 80 } }
+      ],
+      city: [
+        { name: 'Road (Straight)', icon: '🛣️', type: 'road_straight', dims: { w: 100, h: 5, d: 100 }, color: '#2C3E50' },
+        { name: 'Water', icon: '💧', type: 'water', dims: { w: 100, h: 5, d: 100 }, color: '#5DADE2' },
+        { name: 'Highrise', icon: '🏢', type: 'highrise', dims: { w: 60, h: 200, d: 60 }, color: '#34495E' },
+        { name: 'Park', icon: '🌳', type: 'park', dims: { w: 100, h: 10, d: 100 }, color: '#27AE60' }
+      ],
+      infra: [
+        { name: 'Server', icon: '🖥️', type: 'cube', dims: { w: 60, h: 100, d: 80 }, color: '#333333' },
+        { name: 'Database', icon: '🛢️', type: 'pillar', dims: { w: 60, h: 80, d: 60 }, color: '#007AFF' },
+        { name: 'Firewall', icon: '🧱', type: 'slab', dims: { w: 20, h: 80, d: 80 }, color: '#FF3B30' },
+        { name: 'Cloud', icon: '☁️', type: 'cloud', dims: { w: 120, h: 60, d: 80 }, color: '#E5E5EA' }
+      ],
+      ui: [
+        { name: 'Phone Screen', icon: '📱', type: 'slab', dims: { w: 60, h: 5, d: 120 }, color: '#1C1C1E' },
+        { name: 'Card', icon: '📄', type: 'slab', dims: { w: 100, h: 2, d: 140 }, color: '#FFFFFF' },
+        { name: 'Notification', icon: '🔔', type: 'cube', dims: { w: 40, h: 40, d: 40 }, color: '#FFCC00' }
+      ],
+      scenes: [
+        { name: '3-Tier App', icon: '🏗️', id: 'scene_3tier' },
+        { name: 'User Flow', icon: '➡️', id: 'scene_flow' },
+        { name: 'Micro City', icon: '🏙️', id: 'scene_city_micro' }
+      ]
+    };
+
+    // --- State ---
+    let selectionId = null;
+    let faces = { top: true, left: true, right: true };
+    let lightDir = 'TL'; // TL | TR
+
+    // --- Init ---
+    renderLibrary();
+    initPalette();
+
+    function renderLibrary() {
+      const createCard = (item, cat) => {
+        const el = document.createElement('div');
+        el.className = 'lib-card';
+        el.innerHTML = `<div class="icon">${item.icon}</div><div class="label">${item.name}</div>`;
+        el.onclick = () => {
+          if (cat === 'scenes') spawnScene(item.id);
+          else spawnPreset(item);
+        };
+        return el;
+      };
+
+      try {
+        LIBRARY.primitives.forEach(i => document.getElementById('lib-primitives').appendChild(createCard(i)));
+        LIBRARY.city.forEach(i => document.getElementById('lib-city').appendChild(createCard(i)));
+        LIBRARY.infra.forEach(i => document.getElementById('lib-infra').appendChild(createCard(i)));
+        LIBRARY.ui.forEach(i => document.getElementById('lib-ui').appendChild(createCard(i)));
+        LIBRARY.scenes.forEach(i => document.getElementById('lib-scenes').appendChild(createCard(i, 'scenes')));
+      } catch (e) { console.error(e); }
+    }
+
+    function initPalette() {
+      const colors = ['#007AFF', '#FF2D55', '#5856D6', '#FF9500', '#FFCC00', '#4CD964', '#8E8E93', '#FFFFFF', '#1C1C1E'];
+      colors.forEach(c => {
+        const d = document.createElement('div');
+        d.className = 'swatch';
+        d.style.backgroundColor = c;
+        d.onclick = () => updateColor(c);
+        document.getElementById('palette').appendChild(d);
+      });
+    }
+
+    // --- Navigation ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.view-content').forEach(v => v.classList.remove('active'));
+
+      document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    // --- Messaging ---
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      if (msg.type === 'SELECTION_CHANGED') {
+        handleSelection(msg.selection);
+      }
+    };
+
+    function handleSelection(sel) {
+      const editEmpty = document.getElementById('edit-empty');
+      const editControls = document.getElementById('edit-controls');
+      const statusBar = document.getElementById('status');
+      const statusText = document.getElementById('statusText');
+
+      if (sel.length === 1 && (sel[0].isoMeta || sel[0].type === 'ISO_SHAPE')) {
+        // Active Edit
+        selectionId = sel[0].id;
+        editEmpty.classList.add('hidden');
+        editControls.classList.remove('hidden');
+
+        statusBar.className = 'status-bar';
+        statusText.textContent = 'Editing ' + (sel[0].shape || 'Shape');
+
+        // Sync Props
+        if (sel[0].dims) {
+          document.getElementById('prop-w').value = sel[0].dims.w;
+          document.getElementById('prop-h').value = sel[0].dims.h;
+          document.getElementById('prop-d').value = sel[0].dims.d;
+        }
+
+        // Sync Faces
+        faces = sel[0].facesVisible || { top: true, left: true, right: true };
+        updateFaceBtns();
+
+        // Auto Switch?
+        // switchTab('view-edit');
+      } else {
+        selectionId = null;
+        editEmpty.classList.remove('hidden');
+        editControls.classList.add('hidden');
+        statusBar.className = 'status-bar status-off';
+        statusText.textContent = sel.length > 0 ? 'Selection Ready' : 'Library Mode';
+
+        // If regular node selected, maybe hint Convert?
+        if (sel.length > 0 && !sel[0].type && !sel[0].isoMeta) {
+          // Optional: visual cue on Convert tab
+        }
+      }
+    }
+
+    // --- Actions ---
+    function spawnPreset(item) {
+      parent.postMessage({
+        pluginMessage: {
+          type: 'CREATE',
+          shape: item.type,
+          dims: item.dims,
+          color: item.color || '#007AFF',
+          orient: 0
+        }
+      }, '*');
+    }
+
+    function spawnScene(sceneId) {
+      parent.postMessage({
+        pluginMessage: { type: 'CREATE_SCENE', sceneId }
+      }, '*');
+    }
+
+    function convertSelection() {
+      const d = parseInt(document.getElementById('conv-depth').value);
+      parent.postMessage({
+        pluginMessage: { type: 'CONVERT_SELECTION', depth: d }
+      }, '*');
+    }
+
+    function updateShape() {
+      if (!selectionId) return;
+      const w = parseInt(document.getElementById('prop-w').value);
+      const h = parseInt(document.getElementById('prop-h').value);
+      const d = parseInt(document.getElementById('prop-d').value);
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'UPDATE',
+          id: selectionId,
+          dims: { w, h, d },
+          facesVisible: faces
+        }
+      }, '*');
+    }
+
+    function updateColor(hex) {
+      if (!selectionId) return;
+      parent.postMessage({
+        pluginMessage: { type: 'UPDATE', id: selectionId, color: hex }
+      }, '*');
+    }
+
+    function toggleFace(face) {
+      faces[face] = !faces[face];
+      updateFaceBtns();
+      updateShape();
+    }
+
+    function updateFaceBtns() {
+      const setBtn = (id, active) => {
+        const el = document.getElementById(id);
+        if (active) el.classList.add('active');
+        else el.classList.remove('active');
+      };
+      setBtn('btn-face-top', faces.top);
+      setBtn('btn-face-left', faces.left);
+      setBtn('btn-face-right', faces.right);
+    }
+
+    function setLightDir(dir) {
+      lightDir = dir;
+      document.getElementById('light-tl').className = dir === 'TL' ? 'toggle-btn active' : 'toggle-btn';
+      document.getElementById('light-tr').className = dir === 'TR' ? 'toggle-btn active' : 'toggle-btn';
+      runBatchUpdate();
+    }
+
+    function runBatchUpdate() {
+      // Sends global settings
+      const shadows = document.getElementById('scene-shadows').checked;
+      parent.postMessage({
+        pluginMessage: {
+          type: 'BATCH_UPDATE',
+          settings: {
+            lightDir,
+            shadows
+          }
+        }
+      }, '*');
+    }
+
+    function sync(src, dst) {
+      document.getElementById(dst).value = document.getElementById(src).value;
+    }
+
+    function filterLibrary() {
+      const q = document.getElementById('lib-search').value.toLowerCase();
+      document.querySelectorAll('.lib-card').forEach(el => {
+        const txt = el.textContent.toLowerCase();
+        el.style.display = txt.includes(q) ? 'flex' : 'none';
+      });
+    }
+  </script>
+</body>
+
+</html>
